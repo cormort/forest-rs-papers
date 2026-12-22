@@ -2,9 +2,9 @@
 
 [查詢論文](search.html)｜[每日新論文](daily/index.md)
 
-**資料來源**：Google Scholar 當日要求人機驗證（HTTP 429），未能使用；改以 OpenAlex 開放學術索引搜尋「標題＋摘要」，中文論文另以網頁搜尋與華藝補充。這不等同 Scholar 的全文檢索結果，也不是完整的系統性回顧。
+**資料來源**：#1–#31 來自 OpenAlex 開放學術索引（標題＋摘要），中文論文另以網頁搜尋與華藝補充；#32–#45 來自 Google Scholar，以四組原始檢索式各看相關性前 10 筆與 2026 年前 10 筆，另加兩組中文檢索各 10 筆。Scholar 各式命中約 400–2,900 筆，這裡只看最前面的結果，不是完整的系統性回顧。
 
-**檢索式調整**：主題 1 加入 UAV／drone 與 flowering；主題 3 加入 multispectral／hyperspectral 與 object-based；主題 4 加入 individual tree 與 stem volume。
+**檢索式調整**（僅 OpenAlex）：主題 1 加入 UAV／drone 與 flowering；主題 3 加入 multispectral／hyperspectral 與 object-based；主題 4 加入 individual tree 與 stem volume。
 
 **依據標示**：〔原文〕＝另從原文網頁或 PDF 查出感測器等細節（非通讀全文）；〔摘要〕＝只看到摘要。「未載明」＝所見資料沒有寫，不代表論文沒有。標題中譯為自譯（中文論文除外）。
 
@@ -55,6 +55,27 @@
 2. **樣區與感測器**：*Q. hondae* 與另外六種樹木；開花期與展葉期無人機多光譜時序。地點、型號與解析度未載明。
 3. **方法**：動態時間校正（DTW）距離、趨勢濾波，以 ROC 曲線下面積（AUC）評估可分性。
 4. **發現與精度**：開花期紅邊與近紅外反射率差異顯著，部分超過 0.08；反射率「變化量」通常比單期反射率更能區分。摘要未列 AUC 數值。
+
+### 32. Spatio-temporal analysis of flowering using LiDAR topography〔摘要〕
+
+1. **論文資訊**：以光達地形進行開花時空分析。Hart, S.、Mikhailova, E.、Post, C. 等（2017），*Journal of Geographical Sciences* 27(1), 62–78。<https://doi.org/10.1007/s11442-017-1364-x>
+2. **樣區與感測器**：美國南卡羅來納州 Lake Issaqueena 周邊；2012 年每月以 GPS 相機調查開花，搭配光達地形。光達規格未載明。
+3. **方法**：疊合土壤、坡度、坡向與逕流累積分析，並做群集分析。
+4. **發現與精度**：開花植物集中於 17–30% 與 4–8% 坡度，以及西、西南、西北坡向。光達用於地形而非樹冠；非分類研究，無 OA。
+
+### 33. Detecting Black Locust (*Robinia pseudoacacia*) Flowering Areas Using UAV Imagery and Vegetation Indices〔摘要〕
+
+1. **論文資訊**：以無人機影像與植生指數偵測刺槐開花區。Son, Y. G. 等（2026），*Journal of Apiculture* 41(2), 185–194。<https://doi.org/10.17519/apiculture.2026.06.41.2.185>
+2. **樣區與感測器**：韓國養蜂場周邊 3 處樣區（半徑各 500 m）；無人機 RGB 正射影像，解析度未載明。
+3. **方法**：ExG 指數分離林冠→改良型 Enhanced Bloom Index（EBI）→SAMGeo 自動分割開花區。
+4. **發現與精度**：26.3 萬 m² 森林中，刺槐開花面積約 2.4 萬 m²（平均 9.1%，各區 7.2–11.9%）。摘要未列分類精度。與「bloom index」關鍵字直接相符。
+
+### 34. Intra-Crown Microclimatic Heterogeneity and Phenological Buffering: A High-Resolution UAV Study of Flowering and Autumn Leaf Senescence〔摘要〕
+
+1. **論文資訊**：樹冠內微氣候異質性與物候緩衝：開花與秋季葉片衰老的高解析無人機研究。Park, M. K.、Choi, H. G.、Kim, Y. Y.、Kim, D. H.（2026），*Forests* 17(3), 342。<https://www.mdpi.com/1999-4907/17/3/342>（內容依作者存放於 Zenodo 的同名版本摘要）
+2. **樣區與感測器**：韓國國立樹木園的一種杜鵑與三花槭；2025 年 4–11 月 23 期無人機影像＋數值表面模型（DSM）。
+3. **方法**：0.5 m 樹冠網格累積日照；RCC、GCC 指數導數偵測物候。
+4. **發現與精度**：同一樹冠內物候不同步；三花槭向陽側衰老約晚 1.12 天。無分類精度指標。
 
 ---
 
@@ -115,6 +136,20 @@
 2. **樣區與感測器**：蒙古櫟與樟子松樣地；無人機＋地面光達。點密度未載明。
 3. **方法**：地面特徵與樹位配準、改良 K 均值層次聚類分割、最小平方擬合圓求胸徑、異速生長式求生物量。
 4. **發現與精度**：蒙古櫟的樹高／胸徑／生物量 R²=0.84／0.93／0.91（RMSE 0.75 m／0.96 cm／26.31 kg）；樟子松 0.92／0.96／0.95（0.43 m／1.06 cm／26.12 kg）。
+
+### 35. Performance and Sensitivity of Individual Tree Segmentation Methods for UAV-LiDAR in Multiple Forest Types〔原文〕
+
+1. **論文資訊**：多種林型中無人機光達單木分割方法的表現與敏感度。Ma, K.、Chen, Z.、Fu, L. 等（2022），*Remote Sensing* 14, 298。<https://doi.org/10.3390/rs14020298>
+2. **樣區與感測器**：三種林型共 9 個樣地；RIEGL VUX-1LR 無人機光達，航高 150 m，>300 點/m²。
+3. **方法**：比較分水嶺、局部最大值（以 CHM 為基礎）與點雲聚類、分層堆疊（以正規化點雲為基礎）。
+4. **發現與精度**：各樣地 F 為 0.621–1；樹高 RMSE 平均 1.175 m（12.54%）。直接用點雲優於 CHM；建議首選點雲聚類，多層林以分層堆疊輔助。
+
+### 36. Individual Tree Crown Segmentation Directly from UAV-Borne LiDAR Data Using the PointNet of Deep Learning〔摘要〕
+
+1. **論文資訊**：以 PointNet 深度學習直接分割無人機光達單木樹冠。Chen, X.、Jiang, K.、Zhu, Y. 等（2021），*Forests* 12, 131。<https://doi.org/10.3390/f12020131>
+2. **樣區與感測器**：苗圃、寺院庭園、混合林、落葉林四類；無人機光達，點密度未載明。
+3. **方法**：體素化＋PointNet 辨識樹冠，再以高度梯度修正邊界。
+4. **發現與精度**：樹冠偵測率 0.90／0.85／0.80／0.82；冠幅 R² 分別 >0.94／0.88／0.85／0.79，RMSE <0.2／0.6／0.8／0.7 m。
 
 ---
 
@@ -183,6 +218,41 @@
 3. **方法**：SVM 樹種分類；單木分層分區距離判別聚類分割；樹高、冠幅—生物量迴歸。
 4. **發現與精度**：OA 90.69%；桐花樹生物量模型 R² 最高 0.83；樹高提取優於冠幅。
 
+### 37. Advancing Tree Species Classification with Multi-Temporal UAV Imagery, GEOBIA, and Machine Learning〔原文〕
+
+1. **論文資訊**：以多時期無人機影像、GEOBIA 與機器學習提升樹種分類。Qasim, H.、Ding, X.、Usman, M. 等（2025），*Geomatics* 5(3), 42。<https://doi.org/10.3390/geomatics5030042>
+2. **樣區與感測器**：植物園；DJI Mavic 2 Pro RGB，2.3 cm，夏、秋、冬、早春四期。
+3. **方法**：GEOBIA 萃取光譜、紋理、幾何與冠層高度特徵；比較 RF、Extra Trees、XGBoost、SVM。
+4. **發現與精度**：RF 多時期 OA 86%、F1 0.85、Kappa 0.83；單期僅 57–75%。冠高與紋理特徵最重要。樣本數中等且為植物園環境。
+
+### 38. Evaluation of Features Derived from High-Resolution Multispectral Imagery and LiDAR Data for Object-Based Support Vector Machine Classification of Tree Species〔摘要〕
+
+1. **論文資訊**：評估高解析多光譜與光達特徵於物件導向 SVM 樹種分類。Roffey, M.、Wang, J.（2020），*Canadian Journal of Remote Sensing* 46(4), 473–488。<https://doi.org/10.1080/07038992.2020.1809363>
+2. **樣區與感測器**：都市林 5 種常見樹木（含一栽培品種）；GeoEye-1 多光譜＋光達，規格未載明。
+3. **方法**：物件導向＋SVM；影像指數、紋理、光達高度與強度、nDSM。
+4. **發現與精度**：融合 OA 85.08%；只用光達 77.73%；只用影像 71.85%。
+
+### 39. Individual Tree Species Classification in a Mining Area of the Yellow River Basin Using UAV-Based LiDAR, Hyperspectral, and RGB Data〔原文〕
+
+1. **論文資訊**：以無人機光達、高光譜與 RGB 分類黃河流域礦區單木樹種。Wang, G.、Nie, S.、Xi, X. 等（2026），*Remote Sensing* 18, 1361。<https://doi.org/10.3390/rs18091361>
+2. **樣區與感測器**：河南西部煤礦區，1,095 株；光達 >150 點/m²；GaiaSky-mini3-VN 高光譜約 0.14 m；RGB 正射影像。
+3. **方法**：每株 278 個特徵（224 波段、29 個高光譜指數、24 個紋理、1 個冠高）；比較 7 種分類器。
+4. **發現與精度**：XGBoost 最佳，OA 0.897、Kappa 0.811；高光譜與結構特徵互補。
+
+### 40. A deep-learning-based tree species classification for natural secondary forests using unmanned aerial vehicle hyperspectral images and LiDAR〔摘要〕
+
+1. **論文資訊**：以無人機高光譜與光達進行天然次生林深度學習樹種分類。Ma, Y.、Zhao, Y.、Im, J. 等（2024），*Ecological Indicators* 159, 111608。<https://doi.org/10.1016/j.ecolind.2024.111608>
+2. **樣區與感測器**：黑龍江東北林業大學實驗林場天然次生林；無人機高光譜＋光達，規格未載明。
+3. **方法**：U-Net＋SLIC（U-SLIC）圈繪樹冠；1D／2D／3D-CNN 加 CBAM 注意力。
+4. **發現與精度**：樹冠圈繪召回率 0.92、精確率 0.79、F 0.85；1D-CNN＋CBAM 最佳，OA 0.83。
+
+### 41. Fine Classification of Urban Tree Species Based on UAV-Based RGB Imagery and LiDAR Data〔摘要〕
+
+1. **論文資訊**：以無人機 RGB 與光達精細分類都市樹種。Wu, J.、Man, Q.、Yang, X. 等（2024），*Forests* 15, 390。<https://doi.org/10.3390/f15020390>
+2. **樣區與感測器**：都市區 10 種優勢樹種；無人機 RGB＋光達，規格未載明。
+3. **方法**：RGB／HSV 光譜與紋理、植生指數、高度、強度等七類特徵；RF＋眾數填補後處理。
+4. **發現與精度**：最佳組合 OA 73.74%、Kappa 0.70，後處理後 OA 85.5%；加入光達較純 RGB 的 OA 提高 18.49%。
+
 ---
 
 ## 主題四：單木材積／蓄積量推估
@@ -245,6 +315,34 @@
 3. **方法**：TreeQSM 立體模型重建並建立材積式。
 4. **發現與精度**：現地量測、點雲人工量測與 TreeQSM 的胸徑、樹高、主幹材積均無顯著差異。摘要未列 R²／RMSE。
 
+### 42. Semantic Voxel-Based Individual Tree Segmentation for Robust Stem Volume Estimation from Plot-Level Terrestrial Laser Scanning Data〔摘要〕
+
+1. **論文資訊**：以語意體素單木分割，由樣區地面光達穩健推估樹幹材積。Liu, J.、Ma, K.、Zhang, Y.、Li, C.（2026），*Forests* 17(9), 1000。<https://doi.org/10.3390/f17091000>
+2. **樣區與感測器**：中國廣西亞熱帶森林 18 樣區、1,451 株；地面光達，點密度未載明。
+3. **方法**：3D-CNN 體素語意分類＋由下而上生長分割；削度方程與區分求積。
+4. **發現與精度**：分割 F 0.881（CHM 法 0.533、幾何體素法 0.794）；材積 R² 0.94–0.97、RMSE 0.022–0.037 m³/株。
+
+### 43. Estimation of Individual-Tree Volume in Subtropical Plantation Forests Based on Ultra-High Density Unmanned Aerial Laser Radar〔原文〕
+
+1. **論文資訊**：以超高密度無人機光達推估亞熱帶人工林單木材積。Wu, Y.、Zhang, Y.、Su, K.、Li, C. 等（2026），*Land* 15(10), 1882。<https://doi.org/10.3390/land15101882>
+2. **樣區與感測器**：廣西高峰林場桉樹與杉木人工林；DJI M350 RTK＋Zenmuse L2，單次平均 448 點/m²，飛行三次；系統平面精度 5 cm、高程 4 cm（150 m 處）。
+3. **方法**：改良均值漂移演算法，萃取不同高度直徑與單木材積；對比 K-means、DBSCAN。
+4. **發現與精度**：材積 R² 約 0.93；胸徑平均相對誤差桉樹 2.41%、杉木 −4.05%；點密度低於原始 50% 時精度急降。
+
+### 44. 背包激光雷达单木分割与单木材积估测方法研究〔摘要〕
+
+1. **論文資訊**：李阳、许洪波、凌成星、田昕、邢艳秋等（2025），《遥感技术与应用》40(3), 568–581。DOI：10.11873/j.issn.1004-0323.2025.3.0568（[全文 PDF](https://www.researching.cn/ArticlePdf/m00129/2025/40/3/568.pdf)）
+2. **樣區與感測器**：浙江建德林場 8 塊樣地；背負式光達，點密度未載明。
+3. **方法**：改良 K-means 分層聚類分割；6 個單木結構參數＋56 個分層高度特徵；隨機森林。
+4. **發現與精度**：分割 F 平均 0.87；胸徑提取精度 91.26%、樹高 85.77%；材積模型擬合 R² 0.93、RMSE 0.041 m³；樣地蓄積量平均精度 94.20%。
+
+### 45. 基于机载激光雷达点云数据和Catboost算法的杉木单木蓄积量估测研究〔摘要〕
+
+1. **論文資訊**：孙梦莲、余坤勇、张晓萍等（2024），《西南林业大学学报》44(5), 157–165。DOI：10.11929/j.swfu.202212034（[文章頁](http://xnldxb.ns.swfu.edu.cn/cn/article/doi/10.11929/j.swfu.202212034)）
+2. **樣區與感測器**：福建順昌洋口國有林場 6 塊杉木標準地、200 株；空載光達，點密度未載明。
+3. **方法**：CHM 局部極大值取樹高、標記分水嶺取冠幅面積；CatBoost 建立單木蓄積量模型。
+4. **發現與精度**：樹高 R² 0.91、RMSE 0.81 m；冠幅面積 R² 0.81、RMSE 1.18 m²；蓄積量模型 R² 0.934。
+
 ---
 
 ## 綜合觀察
@@ -292,3 +390,37 @@
 - 2026-01-01｜机器学习与面向对象技术相结合的山地树种遥感精细识别——以秦巴山地为例。*National Remote Sensing Bulletin*。<https://doi.org/10.11834/jrs.20265334>
 - 2026-01-01｜MACSNet：基于不对称余弦卷积的多模态融合单木分割网络。*Laser & Optoelectronics Progress*。<https://doi.org/10.3788/lop261004>
 - 2026-01-01｜基於深度學習的 3D 樹種分類-以臺灣肖楠造林地為例。*來源未載明*。<https://doi.org/10.6342/ntu202602754>
+
+## Google Scholar 其他相關論文（僅列書目，未撰寫摘要）
+
+- Fire reduces eucalypt forest flowering phenology at the landscape-scale。DJ Dixon, JMA Duncan, JN Callow… - Science of The Total …, 2023 - Elsevier。<https://www.sciencedirect.com/science/article/pii/S0048969723034514>
+- Monitoring spring phenology of individual tree crowns using drone‐acquired NDVI data。D Fawcett, J Bennie, K Anderson - Remote Sensing in Ecology …, 2021 - Wiley Online Library。<https://zslpublications.onlinelibrary.wiley.com/doi/abs/10.1002/rse2.184>
+- Time‐series digital camera photos combined with machine learning algorithms can realize accurate observation of flowering phenology。C Song, Y Jia, L Zhang, D Wu - Remote Sensing in Ecology and …, 2026 - Wiley Online Library。<https://zslpublications.onlinelibrary.wiley.com/doi/abs/10.1002/rse2.70069>
+- An eye in the sky for super bloom: detecting mass flowering from satellite images。Y Michael, Y Gigi, G Beryozkin, V Silverman, Y Sapir - 2026 - authorea.com。<https://www.authorea.com/doi/full/10.22541/authorea.15007848>
+- Deep Learning Applications in Remote Sensing for Forest Inventory Methods。CM Ardohain, DH Choi, KA Grong, Y Huang, NS Lyon… - Remote Sensing, 2026 - mdpi.com。<https://www.mdpi.com/2072-4292/18/15/2490>
+- An improved method for individual tree segmentation in complex urban scenes based on using multispectral LiDAR by deep learning。J Yang, R Gan, B Luo, A Wang, S Shi… - IEEE Journal of Selected …, 2024 - ieeexplore.ieee.org。<https://ieeexplore.ieee.org/abstract/document/10460110/>
+- The influence of vegetation characteristics on individual tree segmentation methods with airborne LiDAR data。Q Yang, Y Su, S Jin, M Kelly, T Hu, Q Ma, Y Li, S Song… - Remote Sensing, 2019 - mdpi.com。<https://www.mdpi.com/2072-4292/11/23/2880>
+- An individual tree segmentation method that combines LiDAR data and spectral imagery。X Chen, R Wang, W Shi, X Li, X Zhu, X Wang - Forests, 2023 - mdpi.com。<https://www.mdpi.com/1999-4907/14/5/1009>
+- Individual tree segmentation from UAS Lidar data based on hierarchical filtering and clustering。C Zhang, C Song, A Zaforemska, J Zhang… - … Journal of Digital …, 2024 - Taylor & Francis。<https://www.tandfonline.com/doi/abs/10.1080/17538947.2024.2356124>
+- Performance of individual tree segmentation algorithms in forest ecosystems using UAV lidar data。J Marcello, M Spínola, L Albors, F Marqués… - Drones, 2024 - mdpi.com。<https://www.mdpi.com/2504-446X/8/12/772>
+- Study on individual tree segmentation of different tree species using different segmentation algorithms based on 3D UAV data。Y Liu, H You, X Tang, Q You, Y Huang, J Chen - Forests, 2023 - mdpi.com。<https://www.mdpi.com/1999-4907/14/7/1327>
+- ITS-Net: A platform and sensor agnostic 3D deep learning model for individual tree segmentation using aerial LiDAR data。B Li, Y Pang, D Kükenbrink, L Wang, D Kong… - ISPRS Journal of …, 2026 - Elsevier。<https://www.sciencedirect.com/science/article/pii/S0924271625004587>
+- Improved PointNet++ Stem Semantics for Individual Tree Segmentation and Structural Parameter Extraction in Eucalyptus Plantations Using UAV-LiDAR。B Wang, J Tang, H Sun - Science of Remote Sensing, 2026 - Elsevier。<https://www.sciencedirect.com/science/article/pii/S2666017226001343>
+- TreeSemantic: an online module for individual tree segmentation and attributes estimation。X Wang, X Liang - IEEE Transactions on Geoscience and …, 2026 - ieeexplore.ieee.org。<https://ieeexplore.ieee.org/abstract/document/11667126/>
+- Tree detection and species classification in a mixed species forest using unoccupied aircraft system (UAS) RGB and multispectral imagery。P Sivanandam, A Lucieer - Remote Sensing, 2022 - mdpi.com。<https://www.mdpi.com/2072-4292/14/19/4963>
+- Advances in tree detection and species classification using remote sensing data: a review。V Yilmaz - Journal of Spatial Science, 2026 - Taylor & Francis。<https://www.tandfonline.com/doi/abs/10.1080/14498596.2026.2658529>
+- Effects of illumination conditions and phenological stages on tree species classification using UAV RGB imagery。X Meng, Y Shi - Ecological Informatics, 2026 - Elsevier。<https://www.sciencedirect.com/science/article/pii/S1574954126005248>
+- Classification of urban tree species based on multi-source remote sensing data。R Deng, X Yang, G Yang, S Li, F Shang - Remote Sensing Letters, 2027 - Taylor & Francis。<https://www.tandfonline.com/doi/abs/10.1080/2150704X.2026.2760405>
+- Domain-Adapted Supervised Learning for Tree Species Mapping Using UAV Multispectral Data。S Natesan, U Vepakomma, C Armenakis - Forests, 2026 - mdpi.com。<https://www.mdpi.com/1999-4907/17/7/738>
+- Sustainable Estimation of tree biomass and volume using UAV imagery: a comprehensive review。D Munteanu, S Moldovanu, G Murariu, L Dinca - Sustainability, 2026 - mdpi.com。<https://www.mdpi.com/2071-1050/18/2/1095>
+- Individual tree detection and crown segmentation for Pinus kesiya using UAV–LiDAR and deep learning models。NT Tuan, PV Tuan, NT Hung, DT Duc - Dendrobiology, 2026 - agro.icm.edu.pl。<https://agro.icm.edu.pl/agro/element/bwmeta1.element.agro-d9a8e6dc-4966-48f9-96b8-49253b3d7edd>
+- … of aboveground carbon stock in Populus tomentosa plantations using leaf-on and leaf-off UAV-borne LiDAR and machine learning at individual-tree and plot …。J Ma, Y Zheng, Q Huang, R Jing, B Xi - Smart Forestry, 2026 - maxapress.com。<https://maxapress.com/article/doi/10.48130/smartfor-0026-0017>
+- 無人機光達測量於都市林樹高測量之應用―大安森林公園為例。陳鵬吉 - 2026 - tdr.lib.ntu.edu.tw。<https://tdr.lib.ntu.edu.tw/handle/123456789/102871>
+- 整合多元光達資料推估公園樹木碳吸存量。連介浩， 謝漢欽， 張崑宗 - 水保技術, 2025 - airitilibrary.com。<https://www.airitilibrary.com/Article/Detail/19982275-N202502080006-00007>
+- 利用UAV 多光譜影像評估植被指數對地上生物量估算之表現。李前一， 何昊哲 - 2026 - tdr.lib.ntu.edu.tw。<https://tdr.lib.ntu.edu.tw/retrieve/c7f4fe6c-f400-4027-8b7e-96a6fec8a8d8/ntu-114-2.pdf>
+- 應用UAV 光達與移動式光達於立木調查之研究。馬慧 - 政治大學地政學系學位論文, 2021 - airitilibrary.com。<https://www.airitilibrary.com/Article/Detail/U0004-G0108257008>
+- 應用UAV 影像密匹配技術推估林分參數-以花蓮地區楓香人工林為例。黃睦宇 - 屏東科技大學森林系所學位論文, 2019 - airitilibrary.com。<https://www.airitilibrary.com/Article/Detail/U0042-G0M10712006>
+- 基于地基激光雷达人工蒙古栎削度-二元材积方程的构建。李苑鑫， 吴楚航， 邢艳秋 - 森林工程, 2025 - cjournal.hep.com.cn。<https://cjournal.hep.com.cn/1006-8023/CN/10.7525/j.issn.1006-8023.2025.01.013>
+- 不同地—空平台激光雷达单木参数提取与生物量估算方法研究。姚顺福， 张希金， 谭凯 - 遥感技术与应用, 2026 - rsta.ac.cn。<http://www.rsta.ac.cn/CN/PDF/10.11873/j.issn.1004-0323.2026.1.0153>
+- 结合背负式激光雷达和无人机机载激光雷达的云南松单木胸径和树高提取。许珊珊， 李常春， 张超 - 浙江农林大学学报, 2024 - zlxb.zafu.edu.cn。<https://zlxb.zafu.edu.cn/fileZJNLDXXB/journal/article/zjnldxxb/2024/5/PDF/2024-0107.pdf>
+- 无人机激光雷达与摄影测量林业应用研究进展。刘清旺， 李世明， 李增元， 符利勇， 胡凯龙 - 林业科学, 2017 - html.rhhz.net。<https://html.rhhz.net/linyekexue/html/2017-7-134.htm>
