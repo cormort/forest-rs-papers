@@ -1,0 +1,41 @@
+name: Daily New Papers
+
+on:
+  schedule:
+    # 每天 00:00 UTC（臺灣時間 08:00）
+    - cron: '0 0 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-papers
+  cancel-in-progress: false
+
+jobs:
+  fetch-and-commit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Fetch new papers from OpenAlex
+        run: python3 find_new.py --write-daily
+
+      - name: Commit and push updates
+        run: |
+          if [ -z "$(git status --porcelain daily seen.json)" ]; then
+            echo "No new papers to commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add daily seen.json
+          git commit -m "chore(daily): add new papers $(date -u +%Y-%m-%d)"
+          git push

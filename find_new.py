@@ -1,8 +1,14 @@
 #!/usr/bin/env python3
-"""列出尚未通報的新論文。用法：find_new.py（列出）｜find_new.py --mark（寫完報告後標記已通報）"""
-import json, pathlib, sys, time, datetime, urllib.error, urllib.parse, urllib.request
+"""列出尚未通報的新論文。
+用法：
+  find_new.py                （列出並寫入 pending.json）
+  find_new.py --mark         （寫完報告後標記已通報）
+  find_new.py --write-daily  （自動產生 daily/YYYY-MM-DD.md、更新 daily/index.md 並標記已通報）
+"""
+import json, pathlib, re, sys, time, datetime, urllib.error, urllib.parse, urllib.request
 H = pathlib.Path(__file__).parent
 SEEN, PEND = H / "seen.json", H / "pending.json"
+DAILY = H / "daily"
 Q = {
  "1 開花物候": '(LiDAR OR "aerial photo" OR UAV OR drone) AND ("multi-temporal" OR "time series" OR multitemporal) AND ("floral phenology" OR "flowering phenology" OR "bloom index" OR flowering) AND (forest OR tree)',
  "2 單木分割": '(LiDAR OR "point cloud") AND "individual tree segmentation"',
@@ -45,6 +51,71 @@ def fetch(kv):
 def abstract(inv):
     return " ".join(w for _, w in sorted((p, w) for w, ps in (inv or {}).items() for p in ps))
 
+def _clean_text(s):
+    return re.sub(r"\s+", " ", (s or "").replace("\r", " ").replace("\n", " ")).strip()
+
+def write_daily(papers, today=None):
+    if not papers:
+        print("今日無新論文")
+        return None
+    today = today or datetime.date.today().isoformat()
+    DAILY.mkdir(exist_ok=True)
+    md_path = DAILY / f"{today}.md"
+    blocks = []
+    for p in papers:
+        title = _clean_text(p.get("title")) or "未命名論文"
+        abs_text = _clean_text(p.get("abstract"))
+        badge = "〔摘要〕" if abs_text else "〔二手〕"
+        authors = "、".join(p.get("authors") or []) or "作者未載明"
+        date = p.get("date") or today
+        venue = _clean_text(p.get("venue")) or "來源未載明"
+        url = _clean_text(p.get("url"))
+        link = f"<{url}>" if url.startswith(("http://", "https://")) else "（無連結）"
+        topic = _clean_text(p.get("topic")) or "其他"
+        lines = [
+            f"### {title}{badge}",
+            "",
+            f"1. **論文資訊**：{authors}（{date}），*{venue}*。{link}",
+            f"2. **檢索主題**：{topic}",
+        ]
+        if abs_text:
+            lines.append(f"3. **原文摘要**：{abs_text}")
+        else:
+            lines.append("3. **原文摘要**：OpenAlex 未收錄摘要，請點連結查閱原文。")
+        blocks.append("\n".join(lines))
+
+    header = f"---\nlayout: default\ntitle: {today} 每日新論文\n---\n\n# {today} 每日新論文\n\n[回每日新論文](index.md)｜[回論文摘要](../index.md)\n\n共收錄 **{len(papers)}** 篇新論文（由 GitHub Actions 自動自 OpenAlex 擷取）。\n\n---\n\n"
+    if md_path.exists():
+        existing = md_path.read_text(encoding="utf-8").rstrip()
+        md_path.write_text(existing + "\n\n" + "\n\n".join(blocks) + "\n", encoding="utf-8")
+    else:
+        md_path.write_text(header + "\n\n".join(blocks) + "\n", encoding="utf-8")
+
+    # 更新 daily/index.md 列表
+    idx_path = DAILY / "index.md"
+    files = sorted((f for f in DAILY.glob("20*.md")), reverse=True)
+    idx_lines = [
+        "---",
+        "layout: default",
+        "title: 每日新論文",
+        "---",
+        "",
+        "# 每日新論文",
+        "",
+        "[回論文摘要](../index.md)",
+        "",
+    ]
+    if files:
+        idx_lines.append("以下為每日自動檢查 OpenAlex 所得的新論文紀錄（純書目＋原文摘要，未經人工審閱）：")
+        idx_lines.append("")
+        for f in files:
+            cnt = len(re.findall(r"^### ", f.read_text(encoding="utf-8"), flags=re.M))
+            idx_lines.append(f"- [{f.stem}]({f.name})（{cnt} 篇）")
+    else:
+        idx_lines.append("目前尚無每日紀錄；有新論文時才會新增。")
+    idx_path.write_text("\n".join(idx_lines) + "\n", encoding="utf-8")
+    return md_path
+
 def main():
     seen = set(json.loads(SEEN.read_text(encoding="utf-8"))) if SEEN.exists() else set()
     if "--mark" in sys.argv:
@@ -67,7 +138,17 @@ def main():
                 "url": w.get("doi") or loc.get("landing_page_url"),
                 "authors": authors,
                 "abstract": abstract(w.get("abstract_inverted_index"))}
-    payload = json.dumps(list(new.values()), ensure_ascii=False, indent=1)
+    items = list(new.values())
+    if "--write-daily" in sys.argv:
+        if not items:
+            print("今日無新論文")
+            return
+        md_path = write_daily(items)
+        ids = [p["id"] for p in items]
+        SEEN.write_text(json.dumps(sorted(seen | set(ids))), encoding="utf-8")
+        print(f"已寫入 {md_path}（{len(items)} 篇），並更新 seen.json")
+        return
+    payload = json.dumps(items, ensure_ascii=False, indent=1)
     PEND.write_text(payload, encoding="utf-8")
     print(payload)
 

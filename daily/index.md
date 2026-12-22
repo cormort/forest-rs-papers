@@ -1,3 +1,8 @@
+---
+layout: default
+title: 每日新論文
+---
+
 # 每日新論文
 
 [回論文摘要](../index.md)
