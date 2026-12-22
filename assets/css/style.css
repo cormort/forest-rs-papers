@@ -495,6 +495,7 @@ h1, h2, h3, h4 {
   transition: background 0.15s ease;
 }
 .btn-ghost:hover { background: var(--surface-alt); }
+.btn-ghost:disabled { opacity: 0.45; cursor: not-allowed; }
 
 .btn-scholar {
   display: inline-flex;

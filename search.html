@@ -38,6 +38,7 @@ title: 查詢論文
     <span id="n" class="search-status" role="status">載入資料中…</span>
     <div class="search-links">
       <button type="button" id="reset" class="btn-ghost">清除篩選</button>
+      <button type="button" id="csv" class="btn-ghost" title="把目前篩選出的論文存成 CSV，可用 Excel 開啟">匯出 CSV</button>
       <a id="gs" class="btn-scholar" target="_blank" rel="noopener">到 Google Scholar 搜尋 →</a>
     </div>
   </div>
@@ -192,6 +193,7 @@ title: 查詢論文
       meta.append(b);
     }
 
+    it.badge = badgeText;
     it.el.append(meta, ...it.nodes);
     it.el.querySelectorAll('[id]').forEach(e => e.removeAttribute('id'));
     it.text = fold(it.el.textContent);
@@ -202,6 +204,33 @@ title: 查詢論文
     $('y1').add(new Option(y, y));
     $('y2').add(new Option(y, y));
   }
+
+  // 匯出目前篩選結果（BOM 讓 Excel 正確顯示中文；= + - @ 開頭加單引號，避免被當成公式）
+  const FIELDS = ['論文資訊', '樣區與感測器', '方法', '發現與精度', '核對'];
+  const cell = v => {
+    const s = String(v ?? '').replace(/\s+/g, ' ').trim();
+    return '"' + (/^[=+\-@]/.test(s) ? "'" + s : s).replaceAll('"', '""') + '"';
+  };
+  const toRow = it => {
+    const head = it.nodes[0], isH3 = head.tagName === 'H3', f = {};
+    for (const li of it.el.querySelectorAll('ol > li')) {
+      const k = li.querySelector('strong')?.textContent;
+      if (k) f[k] = li.textContent.trim().slice(k.length).replace(/^：/, '');
+    }
+    const title = isH3 ? head.textContent.replace(/^\d+\. /, '')
+      : head.textContent.trim().replace(/^\d{4}-\d\d-\d\d｜/, '').split('。')[0];
+    if (!isH3) f['論文資訊'] = head.textContent;
+    return [title, it.badge, it.year || '', it.topic, it.el.querySelector('a[href^="http"]')?.href, ...FIELDS.map(k => f[k])];
+  };
+  let shown = [];
+  $('csv').addEventListener('click', () => {
+    const rows = [['標題', '標示', '年份', '主題', '連結', ...FIELDS], ...shown.map(toRow)];
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob(['\ufeff' + rows.map(r => r.map(cell).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' }));
+    a.download = `森林遙測論文_${new Date().toLocaleDateString('sv')}_${shown.length}篇.csv`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+  });
 
   function run() {
     const q = $('q').value.trim();
@@ -223,6 +252,9 @@ title: 查詢論文
       if (x.year !== y.year) return sortDir === 'old' ? x.year - y.year : y.year - x.year;
       return Number(!!x.brief) - Number(!!y.brief); // 同年份優先顯示有完整摘要者
     });
+
+    shown = hit;
+    $('csv').disabled = !hit.length;
 
     if (hit.length) {
       $('out').replaceChildren(...hit.map(i => i.el));
