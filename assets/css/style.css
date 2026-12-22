@@ -301,7 +301,7 @@ h1, h2, h3, h4 {
   border: 1px solid rgba(23, 50, 38, 0.14);
 }
 
-/* 徽章提示：以標題列定位並顯示在上方，不會超出卡片或被下一張卡片蓋住 */
+/* 徽章提示：左右以標題列定位（不超出卡片），上下不設值，沿用徽章位置再往上移 */
 .paper-card h3, .paper-meta { position: relative; }
 .badge { cursor: help; }
 .badge-full { --tip: "全文：精度數字已在論文全文中找到，並查過驗證方式。"; }
@@ -312,7 +312,7 @@ h1, h2, h3, h4 {
   content: var(--tip);
   position: absolute;
   left: 0;
-  bottom: calc(100% + 0.4rem);
+  transform: translateY(calc(-50% - 1.2rem));
   z-index: 10;
   width: max-content;
   max-width: min(100%, 26rem);
