@@ -8,6 +8,7 @@ on:
 
 permissions:
   contents: write
+  pages: write
 
 concurrency:
   group: daily-papers
@@ -16,6 +17,9 @@ concurrency:
 jobs:
   fetch-and-commit:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      TZ: Asia/Taipei
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -26,9 +30,14 @@ jobs:
           python-version: '3.12'
 
       - name: Fetch new papers from OpenAlex
-        run: python3 find_new.py --write-daily
+        env:
+          OPENALEX_API_KEY: ${{ secrets.OPENALEX_API_KEY }}  # 選用；未設定則匿名查詢
+        run: |
+          python3 find_new.py --self-test
+          python3 find_new.py --write-daily
 
       - name: Commit and push updates
+        id: push
         run: |
           if [ -z "$(git status --porcelain daily seen.json)" ]; then
             echo "No new papers to commit."
@@ -37,5 +46,13 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add daily seen.json
-          git commit -m "chore(daily): add new papers $(date -u +%Y-%m-%d)"
+          git commit -m "chore(daily): add new papers $(date +%Y-%m-%d)"
           git push
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      # GITHUB_TOKEN 的 push 不會觸發 Pages 建置，需主動要求；手動執行時也重建
+      - name: Request Pages build
+        if: steps.push.outputs.changed == 'true' || github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${{ github.repository }}/pages/builds"

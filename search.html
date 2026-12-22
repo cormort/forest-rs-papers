@@ -4,7 +4,7 @@ title: 查詢論文
 ---
 
 <h1>檢索論文資料庫</h1>
-<p>涵蓋網站結構化摘要、每日新論文與 2010–2026 擴充書目。空格代表「而且」，支援繁簡中文互通與「激光雷達／光達」同義詞。</p>
+<p>涵蓋網站結構化摘要、每日新論文書目與 2010–2026 擴充書目。空格代表「而且」，支援繁簡中文互通與「激光雷達／光達」同義詞。</p>
 
 <section class="search-panel" aria-label="搜尋與篩選">
   <form id="f" role="search">
@@ -67,6 +67,7 @@ title: 查詢論文
     ['〔全文〕', '全文', 'badge-full', 'full'],
     ['〔摘要〕', '摘要', 'badge-abs', 'abs'],
     ['〔二手〕', '二手', 'badge-sec', 'sec'],
+    ['〔書目〕', '僅書目', 'badge-brief', 'brief'],
   ];
 
   const items = [];
@@ -164,6 +165,7 @@ title: 查詢論文
           badgeText = label;
           badgeCls = cls;
           it.level = lvl;
+          it.brief = lvl === 'brief';
           break;
         }
       }

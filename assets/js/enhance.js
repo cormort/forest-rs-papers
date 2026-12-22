@@ -6,6 +6,7 @@
     ['〔全文〕', '全文', 'badge-full'],
     ['〔摘要〕', '摘要', 'badge-abs'],
     ['〔二手〕', '二手', 'badge-sec'],
+    ['〔書目〕', '僅書目', 'badge-brief'],
   ];
 
   // Upgrade ### paper headings + following <ol> into clean .paper-card elements
