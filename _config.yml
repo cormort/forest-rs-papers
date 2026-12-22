@@ -1,0 +1,7 @@
+title: 森林遙測論文整理
+description: 樹種分類、開花物候、光達單木分割與蓄積量推估
+lang: zh-TW
+theme: jekyll-theme-cayman
+plugins:
+  - jekyll-relative-links
+exclude: [find_new.py, seen.json]
