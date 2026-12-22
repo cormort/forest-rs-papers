@@ -301,6 +301,36 @@ h1, h2, h3, h4 {
   border: 1px solid rgba(23, 50, 38, 0.14);
 }
 
+/* 徽章提示：以標題列定位並顯示在上方，不會超出卡片或被下一張卡片蓋住 */
+.paper-card h3, .paper-meta { position: relative; }
+.badge { cursor: help; }
+.badge-full { --tip: "全文：精度數字已在論文全文中找到，並查過驗證方式。"; }
+.badge-abs { --tip: "摘要：數字只與作者摘要核對，未取得全文。"; }
+.badge-sec { --tip: "二手：未能看到摘要或全文，數字來自搜尋工具轉述，引用前請務必查原文。"; }
+.badge-brief { --tip: "僅書目：只有標題、作者與連結，未整理內容，也未經人工審閱。"; }
+.badge::after {
+  content: var(--tip);
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 0.4rem);
+  z-index: 10;
+  width: max-content;
+  max-width: min(100%, 26rem);
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--radius-sm);
+  background: var(--canopy);
+  color: #fff;
+  font-size: 0.82rem;
+  font-weight: 500;
+  line-height: 1.55;
+  white-space: normal;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.12s ease;
+}
+.badge:hover::after { opacity: 1; visibility: visible; }
+
 /* Paper Cards (used by both enhanced index.md and search.html) */
 .paper-card {
   background: var(--surface);
