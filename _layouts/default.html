@@ -40,6 +40,13 @@
     </div>
   </footer>
 
+  <script>
+    // 外部連結一律開新分頁（用事件委派，查詢頁動態產生的卡片也適用）
+    document.addEventListener('click', e => {
+      const a = e.target.closest('a[href]');
+      if (a && a.host && a.host !== location.host) { a.target = '_blank'; a.rel = 'noopener'; }
+    }, true);
+  </script>
   {% if page.path != 'search.html' %}
   <script src="{{ '/assets/js/enhance.js' | relative_url }}" defer></script>
   {% endif %}
