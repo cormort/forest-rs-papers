@@ -18,6 +18,9 @@ title: 查詢論文
   <label>關鍵字（空格表示「而且」，繁簡皆可）
     <input id="q" type="search" placeholder="例如：杉木 光達 2026" autocomplete="off"></label>
   <label>主題 <select id="t"><option value="">全部</option></select></label>
+  <label>起始年 <select id="y1"><option value="">不限</option></select></label>
+  <label>結束年 <select id="y2"><option value="">不限</option></select></label>
+  <label>內容 <select id="s"><option value="">全部</option><option value="1">只看有摘要的</option></select></label>
 </form>
 <p><span id="n" role="status"></span>　<a id="gs" target="_blank" rel="noopener">到 Google Scholar 搜尋這組關鍵字</a></p>
 <div id="out"></div>
@@ -30,7 +33,7 @@ title: 查詢論文
 </div>
 
 <script>
-(() => {
+(async () => {
   const $ = id => document.getElementById(id);
   $('src').hidden = true;
   // ponytail: 只對照本領域常見字，查不到的字再補；要完整繁簡轉換時改用 OpenCC
@@ -53,33 +56,53 @@ title: 查詢論文
       } else if (listOnly && el.tagName === 'UL') {
         for (const li of [...el.children]) {
           const p = document.createElement('p'); p.append(...li.childNodes);
-          items.push({ topic, nodes: [p] });
+          items.push({ topic, nodes: [p], brief: true });
         }
       } else if (cur && el.tagName !== 'HR') cur.nodes.push(el);
       else if (el.tagName === 'HR') cur = null;
     }
   }
+  // 2010 年起的擴充書目
+  let failed = '';
+  try {
+    const res = await fetch('papers.json');
+    if (!res.ok) throw new Error(res.status);
+    const names = [...new Set(items.map(i => i.topic))];
+    for (const x of await res.json()) {
+      const n = '一二三四'[x.k[0] - 1];
+      const p = document.createElement('p'), a = document.createElement('a');
+      a.href = x.u; a.textContent = x.t;
+      p.append(a, `。${x.a}（${x.y}）${x.v ? '，' + x.v : ''}`);
+      items.push({ topic: n ? names.find(t => t.startsWith('主題' + n)) : '中文檢索', nodes: [p], brief: true, year: x.y });
+    }
+  } catch (e) { failed = '（擴充書目載入失敗，目前只查得到網站摘要，請重新整理）'; }
   for (const it of items) {
+    if (it.brief && !it.year) { // 書目行：開頭日期，或「- 期刊, 2024 -」
+      const x = it.nodes[0].textContent; it.year = +(x.match(/^(20\d\d)-/) || x.match(/((?:19|20)\d\d) - /) || [])[1] || 0;
+    } else if (!it.year) it.year = +(it.nodes.slice(1).map(n => n.textContent).join('').match(/（((?:19|20)\d\d)/) || [])[1] || 0;
     it.el = document.createElement('article');
-    const tag = document.createElement('p'); tag.className = 'tag'; tag.textContent = it.tag || it.topic;
+    const tag = document.createElement('p'); tag.className = 'tag'; tag.textContent = (it.tag || it.topic) + (it.brief && it.topic !== '僅列書目' ? '｜僅書目' : '');
     it.el.append(tag, ...it.nodes);
     it.el.querySelectorAll('[id]').forEach(e => e.removeAttribute('id'));
     it.text = fold(it.el.textContent);
   }
   for (const t of new Set(items.map(i => i.topic))) $('t').add(new Option(t, t));
+  for (const y of [...new Set(items.map(i => i.year))].filter(Boolean).sort((a, b) => b - a)) { $('y1').add(new Option(y, y)); $('y2').add(new Option(y, y)); }
 
   function run() {
     const q = $('q').value.trim(), words = fold(q).split(/\s+/).filter(Boolean);
-    const hit = items.filter(i => (!$('t').value || i.topic === $('t').value) && words.every(w => i.text.includes(w)));
+    let a = +$('y1').value, b = +$('y2').value;
+    if (a && b && a > b) [a, b] = [b, a];
+    const hit = items.filter(i => (!$('t').value || i.topic === $('t').value) && (!$('s').value || !i.brief)
+      && (!a || i.year >= a) && (!b || (i.year && i.year <= b)) && words.every(w => i.text.includes(w)));
     $('out').replaceChildren(...hit.map(i => i.el));
-    $('n').textContent = hit.length ? `找到 ${hit.length} 篇（共 ${items.length} 篇）` : '沒有符合的論文，請減少關鍵字或改選「全部」主題。';
-    $('gs').href = 'https://scholar.google.com/scholar?hl=zh-TW&q=' + encodeURIComponent(q || '"individual tree segmentation" LiDAR');
-    const u = new URLSearchParams(); if (q) u.set('q', q); if ($('t').value) u.set('t', $('t').value);
+    $('n').textContent = hit.length ? `找到 ${hit.length} 篇（共 ${items.length} 篇）` + failed : '沒有符合的論文，請減少關鍵字或放寬篩選。' + failed;
+    $('gs').href = 'https://scholar.google.com/scholar?hl=zh-TW&q=' + encodeURIComponent(q || '"individual tree segmentation" LiDAR') + (a ? '&as_ylo=' + a : '') + (b ? '&as_yhi=' + b : '');
+    const u = new URLSearchParams(); for (const k of ['q', 't', 'y1', 'y2', 's']) if ($(k).value.trim()) u.set(k, $(k).value.trim());
     history.replaceState(null, '', location.pathname + (u.size ? '?' + u : ''));
   }
   const u = new URLSearchParams(location.search);
-  $('q').value = u.get('q') || ''; $('t').value = u.get('t') || '';
-  if ($('t').selectedIndex < 0) $('t').value = '';
+  for (const k of ['q', 't', 'y1', 'y2', 's']) { $(k).value = u.get(k) || ''; if ($(k).selectedIndex < 0) $(k).value = ''; }
   $('f').addEventListener('input', run);
   $('f').addEventListener('submit', e => { e.preventDefault(); run(); });
   run();
