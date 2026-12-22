@@ -1,0 +1,87 @@
+---
+layout: default
+title: 查詢論文
+---
+<style>
+  #f { display: flex; flex-wrap: wrap; gap: .75rem; align-items: end; margin: 1rem 0; }
+  #f label { display: grid; gap: .25rem; font-size: .9rem; }
+  #f label:first-child { flex: 1 1 16rem; }
+  #f input, #f select { font: inherit; font-size: 1rem; padding: .5rem; border: 1px solid #767676; border-radius: 4px; width: 100%; box-sizing: border-box; background: #fff; color: #222; }
+  #out article { border-top: 1px solid #ddd; padding: .5rem 0; overflow-wrap: anywhere; }
+  #out .tag { font-size: .85rem; color: #555; margin: .5rem 0 0; }
+</style>
+
+<h1>查詢論文</h1>
+<p><a href="{{ '/' | relative_url }}">回論文摘要</a></p>
+
+<form id="f" role="search">
+  <label>關鍵字（空格表示「而且」，繁簡皆可）
+    <input id="q" type="search" placeholder="例如：杉木 光達 2026" autocomplete="off"></label>
+  <label>主題 <select id="t"><option value="">全部</option></select></label>
+</form>
+<p><span id="n" role="status"></span>　<a id="gs" target="_blank" rel="noopener">到 Google Scholar 搜尋這組關鍵字</a></p>
+<div id="out"></div>
+<noscript><p>查詢功能需要 JavaScript；以下列出全部內容。</p></noscript>
+
+<div id="src">
+{% for p in site.pages %}{% if p.path == 'index.md' %}<section data-src="整理">{{ p.content | markdownify }}</section>{% endif %}{% endfor %}
+{% assign daily = site.pages | where_exp: "p", "p.path contains 'daily/20'" | sort: "path" | reverse %}
+{% for p in daily %}<section data-src="每日新論文">{{ p.content | markdownify }}</section>{% endfor %}
+</div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  $('src').hidden = true;
+  // ponytail: 只對照本領域常見字，查不到的字再補；要完整繁簡轉換時改用 OpenCC
+  const S = '树种类单达点云无机开时间谱红边测积区样层学习马业农图与数据实验态长径广东识别网络个体结构气遥标杂阔叶针银龙灾经场发颜纹对荣桦栎湾优势细动静础监归纳台检';
+  const T = '樹種類單達點雲無機開時間譜紅邊測積區樣層學習馬業農圖與數據實驗態長徑廣東識別網絡個體結構氣遙標雜闊葉針銀龍災經場發顏紋對榮樺櫟灣優勢細動靜礎監歸納臺檢';
+  const map = new Map([...S].map((c, i) => [c, [...T][i]]));
+  const fold = s => [...s.normalize('NFKC').toLowerCase()].map(c => map.get(c) || c).join('').replaceAll('激光雷達', '光達');
+
+  const items = [];
+  for (const sec of document.querySelectorAll('#src section')) {
+    const isDaily = sec.dataset.src === '每日新論文';
+    let topic = isDaily ? sec.dataset.src : '', date = isDaily ? sec.querySelector('h1')?.textContent : '', cur = null, listOnly = false;
+    for (const el of [...sec.children]) {
+      if (el.tagName === 'H2' && !isDaily) {
+        topic = el.textContent.trim(); cur = null;
+        listOnly = topic.includes('僅列書目');
+        if (listOnly) topic = '僅列書目';
+      } else if (el.tagName === 'H3') {
+        cur = { topic, tag: date || topic, nodes: [el] }; items.push(cur);
+      } else if (listOnly && el.tagName === 'UL') {
+        for (const li of [...el.children]) {
+          const p = document.createElement('p'); p.append(...li.childNodes);
+          items.push({ topic, nodes: [p] });
+        }
+      } else if (cur && el.tagName !== 'HR') cur.nodes.push(el);
+      else if (el.tagName === 'HR') cur = null;
+    }
+  }
+  for (const it of items) {
+    it.el = document.createElement('article');
+    const tag = document.createElement('p'); tag.className = 'tag'; tag.textContent = it.tag || it.topic;
+    it.el.append(tag, ...it.nodes);
+    it.el.querySelectorAll('[id]').forEach(e => e.removeAttribute('id'));
+    it.text = fold(it.el.textContent);
+  }
+  for (const t of new Set(items.map(i => i.topic))) $('t').add(new Option(t, t));
+
+  function run() {
+    const q = $('q').value.trim(), words = fold(q).split(/\s+/).filter(Boolean);
+    const hit = items.filter(i => (!$('t').value || i.topic === $('t').value) && words.every(w => i.text.includes(w)));
+    $('out').replaceChildren(...hit.map(i => i.el));
+    $('n').textContent = hit.length ? `找到 ${hit.length} 篇（共 ${items.length} 篇）` : '沒有符合的論文，請減少關鍵字或改選「全部」主題。';
+    $('gs').href = 'https://scholar.google.com/scholar?hl=zh-TW&q=' + encodeURIComponent(q || '"individual tree segmentation" LiDAR');
+    const u = new URLSearchParams(); if (q) u.set('q', q); if ($('t').value) u.set('t', $('t').value);
+    history.replaceState(null, '', location.pathname + (u.size ? '?' + u : ''));
+  }
+  const u = new URLSearchParams(location.search);
+  $('q').value = u.get('q') || ''; $('t').value = u.get('t') || '';
+  if ($('t').selectedIndex < 0) $('t').value = '';
+  $('f').addEventListener('input', run);
+  $('f').addEventListener('submit', e => { e.preventDefault(); run(); });
+  run();
+})();
+</script>
