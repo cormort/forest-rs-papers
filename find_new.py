@@ -13,42 +13,63 @@ Q = {
 SKIP = {"dataset", "software", "supplementary-materials", "peer-review", "paratext"}
 
 def fetch(kv):
-    # ponytail: 只取每式最新 100 筆，超過時再加分頁
     days = 365 if "中文" in kv[0] else 90  # 中文論文進索引約晚三個月
     since = datetime.date.today() - datetime.timedelta(days=days)
-    u = "https://api.openalex.org/works?" + urllib.parse.urlencode({
-        "filter": f"title_and_abstract.search:{kv[1]},from_publication_date:{since}",
-        "sort": "publication_date:desc", "per-page": 100})
-    for wait in (3, 8, 15, None):  # OpenAlex 會擋短時間連發，429 稍等再試
-        try:
-            with urllib.request.urlopen(u, timeout=40) as r:
-                return kv[0], json.load(r)["results"]
-        except urllib.error.HTTPError as e:
-            if e.code != 429 or wait is None: raise
-            time.sleep(wait)
+    all_results, page = [], 1
+    while page <= 10:  # 安全上限 1,000 筆
+        u = "https://api.openalex.org/works?" + urllib.parse.urlencode({
+            "filter": f"title_and_abstract.search:{kv[1]},from_publication_date:{since}",
+            "sort": "publication_date:desc", "per-page": 100, "page": page})
+        req = urllib.request.Request(u, headers={"User-Agent": "forest-rs-papers/1.0"})
+        for wait in (3, 8, 15, None):  # OpenAlex 會擋短時間連發，429/5xx 稍等再試
+            try:
+                with urllib.request.urlopen(req, timeout=40) as r:
+                    data = json.load(r)
+                    break
+            except urllib.error.HTTPError as e:
+                if e.code not in (429, 500, 502, 503, 504) or wait is None:
+                    raise
+                ra = e.headers.get("Retry-After")
+                time.sleep(int(ra) if ra and ra.isdigit() else wait)
+            except urllib.error.URLError:
+                if wait is None:
+                    raise
+                time.sleep(wait)
+        batch = data.get("results") or []
+        all_results.extend(batch)
+        if len(batch) < 100 or len(all_results) >= (data.get("meta") or {}).get("count", 0):
+            break
+        page += 1
+    return kv[0], all_results
 
 def abstract(inv):
     return " ".join(w for _, w in sorted((p, w) for w, ps in (inv or {}).items() for p in ps))
 
 def main():
-    seen = set(json.loads(SEEN.read_text())) if SEEN.exists() else set()
+    seen = set(json.loads(SEEN.read_text(encoding="utf-8"))) if SEEN.exists() else set()
     if "--mark" in sys.argv:
-        ids = [p["id"] for p in json.loads(PEND.read_text())]
-        SEEN.write_text(json.dumps(sorted(seen | set(ids))))
+        if not PEND.exists():
+            sys.exit("找不到 pending.json，請先執行 find_new.py")
+        ids = [p["id"] for p in json.loads(PEND.read_text(encoding="utf-8"))]
+        SEEN.write_text(json.dumps(sorted(seen | set(ids))), encoding="utf-8")
         print(f"已標記 {len(ids)} 筆")
         return
     new = {}
     for kv in Q.items():  # 任一檢索失敗就報錯，不當成「沒有新論文」
         topic, works = fetch(kv)
         for w in works:
-            if w["id"] in seen or w["id"] in new or w["type"] in SKIP: continue
+            if w["id"] in seen or w["id"] in new or w.get("type") in SKIP: continue
             loc = w.get("primary_location") or {}
-            new[w["id"]] = {"id": w["id"], "topic": topic, "title": w["title"], "type": w["type"],
-                "date": w["publication_date"], "venue": (loc.get("source") or {}).get("display_name"),
-                "url": w["doi"] or loc.get("landing_page_url"),
-                "authors": [a["raw_author_name"] for a in w["authorships"]][:6],
-                "abstract": abstract(w["abstract_inverted_index"])}
-    PEND.write_text(json.dumps(list(new.values()), ensure_ascii=False, indent=1))
-    print(json.dumps(list(new.values()), ensure_ascii=False, indent=1))
+            authors = [n for a in (w.get("authorships") or [])[:6]
+                       if (n := a.get("raw_author_name") or (a.get("author") or {}).get("display_name"))]
+            new[w["id"]] = {"id": w["id"], "topic": topic, "title": w["title"], "type": w.get("type"),
+                "date": w.get("publication_date"), "venue": (loc.get("source") or {}).get("display_name"),
+                "url": w.get("doi") or loc.get("landing_page_url"),
+                "authors": authors,
+                "abstract": abstract(w.get("abstract_inverted_index"))}
+    payload = json.dumps(list(new.values()), ensure_ascii=False, indent=1)
+    PEND.write_text(payload, encoding="utf-8")
+    print(payload)
 
-main()
+if __name__ == "__main__":
+    main()
